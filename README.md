@@ -46,21 +46,7 @@ uv pip install --python .venv\Scripts\python.exe tiktoken numpy matplotlib
 
 ---
 
-## 3. 开源代码与个人工作边界说明
-
-* **框架与开源项目完成的部分**：
-  * `train_gpt2.py` 的 GPT-2 架构与优化器组织参考并精简自 Andrej Karpathy 的 `build-nanogpt`（去掉多卡 DDP 与 FineWeb 大规模分片，改为单卡/CPU 通用轻量版）；
-  * `tiktoken` 提供 GPT-2 BPE 分词编解码（词表 50,257）；
-  * PyTorch 提供底层张量算子、`F.scaled_dot_product_attention`（FlashAttention）、自动求导引擎、`bfloat16` `autocast` 与 `fused AdamW`。
-* **本人实际理解、检查、手写与验证的部分**：
-  * 按真实执行调用链逐行读通并核验了 `train_gpt2.py` 全部 335 行代码与单步数据/梯度账本；
-  * 脱离参考独立闭卷手写并排错通过了核心模块（`CausalSelfAttention`、`MLP`、`Block`）；
-  * 独立配置本机 CUDA 12.8 环境，完成从原始文本分词、90%/10% 严格隔离训练、验证、存档到固定种子采样生成的全流程实测，并对曲线现象（起跑线理论校验、过拟合分化、74 步周期波浪）完成定量归因；
-  * 正在基于本基线开展 `Pre-Norm vs Post-Norm` 受控对照实验（见第 6 节）。
-
----
-
-## 4. 模型架构与关键 Tensor Shape
+## 3. 模型架构与关键 Tensor Shape
 
 * **基线模型配置**：`block_size=256, vocab_size=50304`（对齐 128 倍数加速 GPU）, `n_layer=4, n_head=4, n_embd=256`（每头 `hs=64`）。
 * **参数统计**：总参数量 **`16,102,912`（16.10M）**，其中输入词表 `wte` 与输出头 `lm_head` **权重共享**（省下约 `12.88M` 参数）；优化器按维度自动分组为 **2D 衰减组 `16,089,088`**（`weight_decay=0.1`）与 **1D 不衰减组 `13,824`**（`bias / LayerNorm`，`weight_decay=0.0`）。
@@ -76,9 +62,9 @@ uv pip install --python .venv\Scripts\python.exe tiktoken numpy matplotlib
 
 ---
 
-## 5. Baseline（Pre-Norm）训练结果与初步分析
+## 4. Baseline（Pre-Norm）训练结果与初步分析
 
-### 5.1 核心指标与 Loss 曲线
+### 4.1 核心指标与 Loss 曲线
 
 * **数据与训练量**：`input.txt` 共 `338,025` tokens，顺序切分为 `train = 304,222`（90%）与 `val = 33,803`（10%）；每步 `4,096` tokens，共 `1,000` 步（总计 `4,096,000` tokens，每 `74` 步为 1 轮，共约 `13.51` 个 Epoch）；验证集每次固定从头评测 `8` 批（`32,768` tokens）。
 * **起跑线理论校验**：均匀随机初始化理论 Loss 为 $\ln(50304) = 10.8258$，实测第 0 步 **`train = 10.8382` / `val = 10.8364`**，验证了前向、交叉熵与 `_init_weights`（`std = 0.02` + 残差出口按 $1/\sqrt{2 \cdot n_{\text{layer}}}$ 缩放）链路无误。
@@ -86,7 +72,7 @@ uv pip install --python .venv\Scripts\python.exe tiktoken numpy matplotlib
 
 ![Baseline Pre-Norm Loss Curve](results/baseline_prenorm/loss_curve.png)
 
-### 5.2 同 Prompt 生成演进与初步分析
+### 4.2 同 Prompt 生成演进与初步分析
 
 固定开头 `prompt = "First Citizen:"`、Top-50 采样、固定局部随机种子 `42`（完整原文见 [results/baseline_prenorm/samples.txt](results/baseline_prenorm/samples.txt)）：
 
@@ -102,6 +88,6 @@ uv pip install --python .venv\Scripts\python.exe tiktoken numpy matplotlib
 
 ---
 
-## 6. 受控对照实验：`Pre-Norm` vs `Post-Norm`（下一步补入）
+## 5. 受控对照实验：`Pre-Norm` vs `Post-Norm`（下一步补入）
 
 * **状态**：🟡 Baseline（Pre-Norm）已完整归档至 `results/baseline_prenorm/`；即将按严格单变量控制开展 **Pre-Norm vs Post-Norm** 对照实验（仅修改 `Block.forward` 中 `LayerNorm` 的位置），补充预期假设、多维对比表、`Val Loss` 与 `grad norm` 对比曲线及结论。
