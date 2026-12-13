@@ -1,0 +1,61 @@
+=== Step 0 (Untrained Random Init, seed=1337) ===
+--- sample 0 ---
+First Citizen: rejoice rejoice rapes regions hearts Ginny Stones Victorian hints122�wings mantrahn.] Launchpha529 feder feralOnly screenshots screenshots incurred pow nail healthieragne Tek Slot cough 19711972 theolog polled brakes fmtidaeker donate Grave John undecided locks correlations Bucks slidepoor UCHIJ lantern Browne smokingmire MUCH loadingstyle reve805authentillian805
+
+--- sample 1 ---
+First Citizen:herent delaying followed pus verspun psychology shaved Pen bumped Kru lent platforms fuckin militiaiuutter lovedvironment Lithuan Hearthstone �huntherorand kisses Send iburrencyrobat SensePriv unreasonable CONTIN�602 rural rural impracticaljri MaintenanceArticle nig Mayweather� loved branding relocateploma Nathan nostalgic inflated Arabs Forest sunset practically protracted 267 boundary palette artists
+
+=== Step 500 (val_loss=5.1925) ===
+--- sample 0 ---
+First Citizen:
+And we are the rest of him out at thy good.
+
+But, that shouldst be a man?
+
+And never say to have be no doth
+My name.
+Then be your own.
+Than in his highness:
+
+
+He comes the rest of
+
+--- sample 1 ---
+First Citizen:
+WICK:
+KING RICHARD II:
+I would:
+I am.
+Why, go with it not.
+FirstET:
+
+
+
+Y CAPULET:
+For she were his queen's a prince my lady, I'll speak?
+In what I do
+
+=== Step 999 (val_loss=5.0508) ===
+--- sample 0 ---
+First Citizen:
+I say, sir, for, the hour?
+
+'I am a little way from my goodly and by the world.
+
+RUKE:
+Where shall live, to thy head is my lordship!' I'll tell me,
+A:
+She doth my soul
+
+--- sample 1 ---
+First Citizen:
+This is the world is, madam; in blood.
+
+Nay!
+KING RICHARD II:
+IET:
+Here, so much more! O, his lords, sir,--But so far on our brother.
+
+
+Farewell,
+Ay,

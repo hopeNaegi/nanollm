@@ -1,0 +1,56 @@
+{
+  "experiment": "baseline_prenorm",
+  "norm_position": "pre-norm",
+  "hardware": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "precision": "bfloat16 (autocast) + TF32 (float32_matmul_precision=high)",
+  "seed": 1337,
+  "dataset": {
+    "file": "input.txt (TinyShakespeare)",
+    "chars": 1115394,
+    "tokenizer": "tiktoken gpt2 (n_vocab=50257)",
+    "total_tokens": 338025,
+    "train_tokens": 304222,
+    "val_tokens": 33803,
+    "split_ratio": "90% / 10% (contiguous, zero overlap)"
+  },
+  "model": {
+    "block_size": 256,
+    "vocab_size": 50304,
+    "n_layer": 4,
+    "n_head": 4,
+    "n_embd": 256,
+    "weight_tying": true,
+    "total_params": 16102912,
+    "decay_params": 16089088,
+    "nodecay_params": 13824
+  },
+  "training": {
+    "B": 16,
+    "T": 256,
+    "grad_accum_steps": 1,
+    "tokens_per_step": 4096,
+    "max_steps": 1000,
+    "total_train_tokens": 4096000,
+    "steps_per_epoch": 74,
+    "epochs_approx": 13.51,
+    "warmup_steps": 100,
+    "max_lr": 0.0006,
+    "min_lr": 0.00006,
+    "weight_decay": 0.1,
+    "betas": [0.9, 0.95],
+    "grad_clip": 1.0,
+    "fused_adamw": true,
+    "val_loss_steps": 8
+  },
+  "metrics": {
+    "theoretical_init_loss_ln_50304": 10.8258,
+    "step0_train_loss": 10.8382,
+    "step0_val_loss": 10.8364,
+    "best_val_loss": 5.0348,
+    "best_val_step": 800,
+    "final_train_loss": 4.1038,
+    "final_train_ma20": 4.0178,
+    "final_val_loss": 5.0508,
+    "final_val_minus_train_ma20_gap": 1.0330
+  }
+}
