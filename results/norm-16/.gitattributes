@@ -1,0 +1,5 @@
+# Preserve source/input hashes on Windows checkouts.
+* text=auto eol=lf
+*.png binary
+# Both input files reuse the identical corpus blob already in the root.
+input.txt -diff

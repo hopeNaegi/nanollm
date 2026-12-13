@@ -1,0 +1,46 @@
+{
+  "text": "First Citizen:\nBefore we proceed any further, hear me speak",
+  "inputs": [
+    5962,
+    22307,
+    25,
+    198,
+    8421,
+    356,
+    5120,
+    597,
+    2252,
+    11,
+    3285,
+    502
+  ],
+  "targets": [
+    22307,
+    25,
+    198,
+    8421,
+    356,
+    5120,
+    597,
+    2252,
+    11,
+    3285,
+    502,
+    2740
+  ],
+  "pieces": [
+    "First",
+    " Citizen",
+    ":",
+    "\n",
+    "Before",
+    " we",
+    " proceed",
+    " any",
+    " further",
+    ",",
+    " hear",
+    " me",
+    " speak"
+  ]
+}

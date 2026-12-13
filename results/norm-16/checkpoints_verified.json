@@ -1,0 +1,44 @@
+[
+  {
+    "run": "runs/pre",
+    "step": 500,
+    "loss": 5.315439522266388,
+    "reload": 5.315439522266388,
+    "samples_match": true
+  },
+  {
+    "run": "runs/pre",
+    "step": 999,
+    "loss": 5.2167052030563354,
+    "reload": 5.2167052030563354,
+    "samples_match": true
+  },
+  {
+    "run": "runs/pre",
+    "step": 1000,
+    "loss": 5.2156795263290405,
+    "reload": 5.2156795263290405,
+    "samples_match": true
+  },
+  {
+    "run": "runs/post",
+    "step": 500,
+    "loss": 6.6871538162231445,
+    "reload": 6.6871538162231445,
+    "samples_match": true
+  },
+  {
+    "run": "runs/post",
+    "step": 999,
+    "loss": 6.553138732910156,
+    "reload": 6.553138732910156,
+    "samples_match": true
+  },
+  {
+    "run": "runs/post",
+    "step": 1000,
+    "loss": 6.554905891418457,
+    "reload": 6.554905891418457,
+    "samples_match": true
+  }
+]
