@@ -4,7 +4,7 @@ matplotlib.use("Agg")
 import numpy as np
 from matplotlib import font_manager, lines, pyplot as plt, ticker
 
-from compare import ROOT, NORMS, STEPS, load, read
+from compare import ROOT, TABLES, NORMS, STEPS, load, read
 
 fonts = {f.name for f in font_manager.fontManager.ttflist}
 font = next((f for f in ("Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC", "SimHei")
@@ -103,7 +103,7 @@ def grads():
 
 def bypass():
     fig, a = panel("16 层 GPT  |  单独跳过某一层的代价", "每次只跳过一个完整 Block，再恢复模型。正值表示跳过后验证损失上升，负值表示下降。")
-    rows = read(ROOT / "bypass.csv")
+    rows = read(TABLES / "bypass.csv")
     for j, mode in enumerate(NORMS):
         values = [float(r["loss_increase"]) for r in rows if r["norm"] == mode]
         for i, (start,end) in enumerate(((1,16), (3,16) if j==0 else (1,15))):

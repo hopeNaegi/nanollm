@@ -1,5 +1,7 @@
 # 小改动和实验报告
 
+[代码与复现](code/) · [指标汇总](tables/summary.csv) · [全部数据表](tables/) · [实验图表](figures/) · [训练记录](runs/)
+
 ## 改动
 
 改动norm的位置，从prenorm到postnorm。

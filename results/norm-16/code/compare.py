@@ -6,7 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+TABLES = ROOT / "tables"
 NORMS = ("pre", "post")
 STEPS = [*range(0, 1000, 100), 999, 1000]
 
@@ -17,7 +18,7 @@ def read(path):
 
 
 def write(name, rows):
-    with (ROOT / name).open("w", encoding="utf-8", newline="") as f:
+    with (TABLES / name).open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=rows[0].keys(), lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
@@ -71,7 +72,7 @@ def main():
     shared = []
     depth = 16
     folder = ROOT
-    verified = json.loads((folder / "checkpoints_verified.json").read_text("utf8"))
+    verified = json.loads((TABLES / "checkpoints_verified.json").read_text("utf8"))
     assert len(verified) == 6
     for norm in NORMS:
         cfg, schedule, t, g, v, layers = load(norm)
@@ -99,7 +100,7 @@ def main():
                 rel_first=rel[0], rel_last=rel[-1], grad_first=grad[0], grad_last=grad[-1],
                 grad_max_min=grad.max()/grad.min()))
             validation.append(dict(**ident, updates=s, val_loss=v[s]))
-        skipped = [r for r in read(folder / "bypass.csv") if r["norm"] == norm]
+        skipped = [r for r in read(TABLES / "bypass.csv") if r["norm"] == norm]
         assert [int(r["block"]) for r in skipped] == list(range(1, depth+1))
         assert all(abs(float(r["original_loss"]) - v[1000]) < 1e-5 for r in skipped)
     assert shared[0] == shared[1], "Weights, settings or schedules differ"

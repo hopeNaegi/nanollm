@@ -32,8 +32,10 @@ def main():
                     finally: h.remove()
                     bypass.append([mode,j,v,without,without-v])
                 assert abs(score(m)-v)<1.e-5
-    dump(ROOT/'checkpoints_verified.json',table)
-    with (ROOT/'bypass.csv').open('w',encoding='utf8',newline='') as f:
+    tables = ROOT / 'tables'
+    tables.mkdir(exist_ok=True)
+    dump(tables/'checkpoints_verified.json',table)
+    with (tables/'bypass.csv').open('w',encoding='utf8',newline='') as f:
         w=csv.writer(f)
         w.writerow(['norm','block','original_loss','bypass_loss','loss_increase'])
         w.writerows(bypass)

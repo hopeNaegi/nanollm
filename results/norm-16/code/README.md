@@ -1,8 +1,10 @@
 # 复核与复现
 
+[实验报告](../README.md) · [Pre-Norm 记录](../runs/pre/) · [Post-Norm 记录](../runs/post/) · [数据表](../tables/) · [图表](../figures/)
+
 ## 16 层模型的代码改动
 
-基于 [原始训练脚本](https://github.com/hopeNaegi/nanollm/blob/f8041d415f4a24de6f83af4eb9781459ed504d5f/train_gpt2.py)。两份副本都在第 233 行创建模型时显式传入 `n_layer=16`。打开 [Pre-Norm](code/pre/train_gpt2.py) 和 [Post-Norm](code/post/train_gpt2.py) 的第 71、72 行，可以看到两组之间仅有下面两行不同。
+基于 [原始训练脚本](https://github.com/hopeNaegi/nanollm/blob/f8041d415f4a24de6f83af4eb9781459ed504d5f/train_gpt2.py)。两份副本都在第 233 行创建模型时显式传入 `n_layer=16`。打开 [Pre-Norm](pre/train_gpt2.py#L71-L72) 和 [Post-Norm](post/train_gpt2.py#L71-L72) 的第 71、72 行，可以看到两组之间仅有下面两行不同。
 
 ```diff
 -        x = x + self.attn(self.ln_1(x))
@@ -15,7 +17,7 @@
 
 ## 一批真实数据
 
-[第一个样本](runs/pre/example.json)以 `First Citizen:` 开头。输入前三个 token 是 `[5962, 22307, 25]`，目标是 `[22307, 25, 198]`。模型读到冒号时，训练目标是换行符。
+[第一个样本](../runs/pre/example.json)以 `First Citizen:` 开头。输入前三个 token 是 `[5962, 22307, 25]`，目标是 `[22307, 25, 198]`。模型读到冒号时，训练目标是换行符。
 
 每批输入和目标的形状均为 `[16, 256]`。嵌入得到 `[16, 256, 256]`，每个 Block 保持形状，最后映射为 `[16, 256, 50304]` 的 logits。交叉熵衡量下一词元预测误差。反向传播计算梯度，裁剪后由 AdamW 更新参数。
 
@@ -30,17 +32,19 @@
 
 ## 测量与复核
 
-[记录器](code/record.py)从对应脚本读取初始化、训练更新和采样代码，额外执行评估并写入独立目录。[复核脚本](code/check_saved.py)逐一载入第 500、999 和 1,000 步权重，检查验证损失与采样 token，并在最终模型逐层做跳过测试。每次跳过后恢复原层，不更新权重。
+[记录器](record.py)从对应脚本读取初始化、训练更新和采样代码，额外执行评估并写入独立目录。[复核脚本](check_saved.py)逐一载入第 500、999 和 1,000 步权重，检查验证损失与采样 token，并在最终模型逐层做[跳过测试](../tables/bypass.csv)。每次跳过后恢复原层，不更新权重。
 
 每次验证另外固定第一批 4,096 个位置做诊断。对每个 token 计算隐藏向量的 RMS、Block 输入与输出的余弦相似度和相对改变量，再取均值。第 0 行对应嵌入，不计入跨层统计。梯度取该批平均损失对整个 Block 输出张量的 L2 范数，使用 `autograd.grad`，不会写入优化器。训练日志中裁剪前的参数梯度是另一个量。
 
-[权重清单](checkpoints.csv)包含 SHA-256、字节数、相对路径和验证损失。仓库沿用项目对 `.pt` 的忽略规则。原始权重本地保存，重新训练会产生新权重，环境差异可能影响数值。
+[权重清单](../tables/checkpoints.csv)包含 SHA-256、字节数、相对于 `results/norm-16/` 的路径和验证损失。[复核记录](../tables/checkpoints_verified.json)列出重新载入权重后的验证损失和采样比对结果。仓库沿用项目对 `.pt` 的忽略规则。原始权重本地保存，重新训练会产生新权重，环境差异可能影响数值。
 
 ## 运行
 
-进入本目录，在装好 [依赖](requirements.txt) 的 Python 环境中执行。中文绘图可使用微软雅黑或 Noto Sans CJK SC。
+在仓库根目录打开终端，使用已安装[依赖](requirements.txt)的 Python 环境。中文绘图可使用微软雅黑或 Noto Sans CJK SC。
 
 ```powershell
+cd results/norm-16/code
+
 # 用归档记录检查两组设置，再绘图。无需下载权重。
 python compare.py
 python plot.py
@@ -49,4 +53,6 @@ python plot.py
 python replay.py
 ```
 
-`replay.py` 在已有同名目录时停止，保护原结果。训练首次使用 GPT-2 编码器时需要本地缓存或网络。单独运行某个 `train_gpt2.py` 可执行原始训练流程，额外诊断则由记录器提供。
+[compare.py](compare.py) 将[指标汇总](../tables/summary.csv)、[逐层诊断汇总](../tables/diagnostics.csv)和[验证损失](../tables/validation.csv)写入 `../tables/`。[plot.py](plot.py) 将对比图写入 `../figures/`。
+
+[replay.py](replay.py) 将新实验写入 `../replay/`，若目录已存在则停止，保护原结果。训练首次使用 GPT-2 编码器时需要本地缓存或网络。单独运行某个 `train_gpt2.py` 可执行原始训练流程，额外诊断则由记录器提供。
