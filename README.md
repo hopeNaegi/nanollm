@@ -2,8 +2,6 @@
 
 从零搭建并训练的轻量级自回归语言模型（PyTorch，16.10M 参数，参考并精简自 [`karpathy/build-nanogpt`](https://github.com/karpathy/build-nanogpt)），完整覆盖 **BPE 分词与数据隔离 → Pre-Norm Transformer（Causal MHA / FlashAttention / GELU MLP / Weight Tying）→ 残差初始化缩放与分组 AdamW + 余弦退火 → 验证与 Top-50 自回归生成 → 受控对照实验**。
 
-> 📄 **完整技术报告见：[REPORT.md](REPORT.md)**
-
 ---
 
 ## 1. 仓库结构
@@ -11,12 +9,13 @@
 ```text
 .
 ├── train_gpt2.py                  # 单文件完整模型、轻量 DataLoader、训练/验证/生成主循环（335 行）
-├── plot_loss.py                   # 从 log.txt 绘制 Train/Val Loss 曲线与最优验证点标注
-├── input.txt                      # TinyShakespeare 语料（1.06 MB，338,025 GPT-2 BPE tokens）
-├── requirements.txt               # Python 依赖说明
 ├── README.md                      # 项目记录（本文件）
-├── REPORT.md                      # 阶段技术报告（含原理分析、现象归因与对照实验框架）
+├── attachments/
+│   ├── input.txt                  # TinyShakespeare 语料（1.06 MB，338,025 GPT-2 BPE tokens）
+│   ├── plot_loss.py               # 读取 log/log.txt 并绘制训练与验证损失曲线
+│   └── requirements.txt           # Python 依赖说明
 └── results/
+    ├── norm-16/                   # 16 层模型的 Pre-Norm 与 Post-Norm 对照实验
     └── baseline_prenorm/          # Pre-Norm 基线归档（防后续对照实验覆盖）
         ├── config.json            # 完整配置、参数量与核心指标
         ├── log.txt                # 1,000 步训练与 11 次验证原始日志
@@ -35,13 +34,13 @@
 # 1. 创建虚拟环境并安装依赖（RTX 50 系显卡需 CUDA 12.8 版 PyTorch）
 uv venv .venv --python 3.10
 uv pip install --python .venv\Scripts\python.exe torch==2.9.1+cu128 --index-url https://download.pytorch.org/whl/cu128
-uv pip install --python .venv\Scripts\python.exe tiktoken numpy matplotlib
+uv pip install --python .venv\Scripts\python.exe -r attachments\requirements.txt
 
-# 2. 运行基线训练（自动读取同目录 input.txt，输出日志与 checkpoint 到 log/）
+# 2. 运行基线训练（自动读取 attachments/input.txt，输出日志与 checkpoint 到 log/）
 .\.venv\Scripts\python.exe train_gpt2.py
 
 # 3. 绘制 Train / Val Loss 曲线到 log/loss_curve.png
-.\.venv\Scripts\python.exe plot_loss.py
+.\.venv\Scripts\python.exe attachments\plot_loss.py
 ```
 
 ---
@@ -66,7 +65,7 @@ uv pip install --python .venv\Scripts\python.exe tiktoken numpy matplotlib
 
 ### 4.1 核心指标与 Loss 曲线
 
-* **数据与训练量**：`input.txt` 共 `338,025` tokens，顺序切分为 `train = 304,222`（90%）与 `val = 33,803`（10%）；每步 `4,096` tokens，共 `1,000` 步（总计 `4,096,000` tokens，每 `74` 步为 1 轮，共约 `13.51` 个 Epoch）；验证集每次固定从头评测 `8` 批（`32,768` tokens）。
+* **数据与训练量**：`attachments/input.txt` 共 `338,025` tokens，顺序切分为 `train = 304,222`（90%）与 `val = 33,803`（10%）；每步 `4,096` tokens，共 `1,000` 步（总计 `4,096,000` tokens，每 `74` 步为 1 轮，共约 `13.51` 个 Epoch）；验证集每次固定从头评测 `8` 批（`32,768` tokens）。
 * **起跑线理论校验**：均匀随机初始化理论 Loss 为 $\ln(50304) = 10.8258$，实测第 0 步 **`train = 10.8382` / `val = 10.8364`**，验证了前向、交叉熵与 `_init_weights`（`std = 0.02` + 残差出口按 $1/\sqrt{2 \cdot n_{\text{layer}}}$ 缩放）链路无误。
 * **收敛与过拟合读数**：`Val Loss` 在 **`step 800` 达到最低 `5.0348`**，终点 `step 999` 略微反弹至 **`5.0508`**；`Train Loss` 终点为 `4.1038`（20 步滑动平均 `4.0178`），泛化差距 **`Val - Train(MA-20) = 1.0330`**。
 

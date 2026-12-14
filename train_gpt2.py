@@ -150,7 +150,7 @@ class GPT(nn.Module):
 
 
 # -----------------------------------------------------------------------------
-# 2. 轻量单机 DataLoader（直接读取本地 input.txt）
+# 2. 轻量单机 DataLoader（读取 attachments/input.txt）
 # -----------------------------------------------------------------------------
 
 class DataLoaderLite:
@@ -183,7 +183,7 @@ class DataLoaderLite:
 # -----------------------------------------------------------------------------
 
 base_dir = os.path.dirname(os.path.abspath(__file__))
-data_path = os.path.join(base_dir, "input.txt")
+data_path = os.path.join(base_dir, "attachments", "input.txt")
 log_dir = os.path.join(base_dir, "log")
 
 # 设备自动检测
@@ -202,7 +202,7 @@ if torch.cuda.is_available():
 
 # 读取并切分数据（90% 训练 / 10% 验证）
 if not os.path.exists(data_path):
-    raise FileNotFoundError(f"找不到数据文件: {data_path}，请先将 input.txt 放到同目录下。")
+    raise FileNotFoundError(f"找不到数据文件: {data_path}，请将 input.txt 放入仓库根目录的 attachments 文件夹。")
 
 with open(data_path, "r", encoding="utf-8") as f:
     text = f.read()

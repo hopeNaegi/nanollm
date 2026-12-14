@@ -1,11 +1,12 @@
 import math
-import os
+from pathlib import Path
+
 import numpy as np
 import matplotlib.pyplot as plt
 
-base_dir = os.path.dirname(os.path.abspath(__file__))
-log_path = os.path.join(base_dir, "log", "log.txt")
-out_path = os.path.join(base_dir, "log", "loss_curve.png")
+log_dir = Path(__file__).resolve().parents[1] / "log"
+log_path = log_dir / "log.txt"
+out_path = log_dir / "loss_curve.png"
 
 train_steps, train_losses = [], []
 val_steps, val_losses = [], []
