@@ -30,19 +30,6 @@
 * **实测硬件**：单卡 `NVIDIA GeForce RTX 5060 Laptop GPU`（开启 `bfloat16` 自动混合精度、TF32 与 `fused AdamW`，稳定吞吐 ~80k–85k tok/s，1,000 步耗时约 50 秒）
 * **软件环境**：Windows + Python `3.10.22`、`torch==2.9.1+cu128`、`tiktoken==0.14.0`、`numpy==2.2.6`、`matplotlib==3.10.9`
 
-```powershell
-# 1. 创建虚拟环境并安装依赖（RTX 50 系显卡需 CUDA 12.8 版 PyTorch）
-uv venv .venv --python 3.10
-uv pip install --python .venv\Scripts\python.exe torch==2.9.1+cu128 --index-url https://download.pytorch.org/whl/cu128
-uv pip install --python .venv\Scripts\python.exe -r attachments\requirements.txt
-
-# 2. 运行基线训练（自动读取 attachments/input.txt，输出日志与 checkpoint 到 log/）
-.\.venv\Scripts\python.exe train_gpt2.py
-
-# 3. 绘制 Train / Val Loss 曲线到 log/loss_curve.png
-.\.venv\Scripts\python.exe attachments\plot_loss.py
-```
-
 ---
 
 ## 3. 模型架构与关键 Tensor Shape
